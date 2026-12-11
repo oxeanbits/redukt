@@ -7,21 +7,17 @@ import com.github.oxeanbits.redukt.middlewares.BaseAnnotatedMiddleware
 import com.github.oxeanbits.redukt.middlewares.BeforeAction
 import com.github.oxeanbits.redukt.middlewares.BeforeActions
 import com.github.oxeanbits.redukt.reducers.Reducer
-import java.security.InvalidParameterException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import kotlin.test.fail
-import java.util.concurrent.CountDownLatch
 
 class BaseAnnotatedMiddlewareTest {
-
     private lateinit var redukt: Redukt<String>
 
     @BeforeTest
     fun setup() {
+        installGeneratedHandlers()
         redukt = Redukt("initial")
     }
 
@@ -33,7 +29,7 @@ class BaseAnnotatedMiddlewareTest {
     @Test
     fun whenUseBeforeAction() {
         var result: Pair<String, String>? = null
-        val signal = CountDownLatch(1)
+        val signal = Signal(1)
 
         val middleware = ValidMiddleware { state, actionName ->
             result = Pair(state, actionName)
@@ -53,7 +49,7 @@ class BaseAnnotatedMiddlewareTest {
     @Test
     fun whenUseAfterAction() {
         var result: Pair<String, String>? = null
-        val signal = CountDownLatch(1)
+        val signal = Signal(1)
 
         val middleware = ValidMiddleware ( afterCallback = { state, actionName ->
             result = Pair(state, actionName)
@@ -74,7 +70,7 @@ class BaseAnnotatedMiddlewareTest {
     fun whenUseBeforeAfterAction() {
         var resultBefore: Pair<String, String>? = null
         var resultAfter: Pair<String, String>? = null
-        val signal = CountDownLatch(2)
+        val signal = Signal(2)
 
         val middleware = ValidMiddleware ({ state, actionName ->
             resultBefore = Pair(state, actionName)
@@ -100,7 +96,7 @@ class BaseAnnotatedMiddlewareTest {
     fun whenChangeContent() {
         var resultBefore: Pair<String, String>? = null
         var resultAfter: Pair<String, String>? = null
-        val signal = CountDownLatch(2)
+        val signal = Signal(2)
 
         val changerReducer = object: Reducer<String> {
             override fun reduce(state: String, action: Action<*>) = action.payload.toString()
@@ -128,49 +124,9 @@ class BaseAnnotatedMiddlewareTest {
     }
 
     @Test
-    fun invalidBeforeActionException() {
-        try {
-            redukt.middlewares["invalidBeforeAction"] = InvalidBeforeAction()
-            fail("Expected an exception")
-        } catch (ex: Exception) {
-            assertTrue(ex is IllegalArgumentException)
-        }
-    }
-
-    @Test
-    fun invalidBeforeActionMethodsException() {
-        try {
-            redukt.middlewares["invalidBeforeActionMethods"] = InvalidBeforeActionMethods()
-            fail("Expected an exception")
-        } catch (ex: Exception) {
-            assertTrue(ex is InvalidParameterException)
-        }
-    }
-
-    @Test
-    fun invalidAfterActionException() {
-        try {
-            redukt.middlewares["invalidAfterAction"] = InvalidAfterAction()
-            fail("Expected an exception")
-        } catch (ex: Exception) {
-            assertTrue(ex is IllegalArgumentException)
-        }
-    }
-
-    @Test
-    fun invalidAfterActionMethodsException() {
-        try {
-            redukt.middlewares["invalidAfterActionMethods"] = InvalidAfterActionMethods()
-            fail("Expected an exception")
-        } catch (ex: Exception) {
-            assertTrue(ex is InvalidParameterException)
-        }
-    }
-
-    @Test
     fun whenUseBeforeActions() {
         var result: Pair<String, String>? = null
-        val signal = CountDownLatch(1)
+        val signal = Signal(1)
 
         val middleware = ValidMiddlewareActions { state, actionName ->
             result = Pair(state, actionName)
@@ -190,7 +146,7 @@ class BaseAnnotatedMiddlewareTest {
     @Test
     fun whenUseAfterActions() {
         var result: Pair<String, String>? = null
-        val signal = CountDownLatch(1)
+        val signal = Signal(1)
 
         val middleware = ValidMiddlewareActions ( afterCallback = { state, actionName ->
             result = Pair(state, actionName)
@@ -211,7 +167,7 @@ class BaseAnnotatedMiddlewareTest {
     fun whenUseBeforeAfterActions() {
         var resultBefore: Pair<String, String>? = null
         var resultAfter: Pair<String, String>? = null
-        val signal = CountDownLatch(2)
+        val signal = Signal(2)
 
         val middleware = ValidMiddlewareActions ({ state, actionName ->
             resultBefore = Pair(state, actionName)
@@ -237,7 +193,7 @@ class BaseAnnotatedMiddlewareTest {
     fun whenUseBeforeAfterActionsWithTwoFilters() {
         var resultBefore: Pair<String, String>? = null
         var resultAfter: Pair<String, String>? = null
-        var signal = CountDownLatch(2)
+        var signal = Signal(2)
 
         val middleware = ValidMiddlewareActionsWithFilter ({ state, actionName ->
             resultBefore = Pair(state, actionName)
@@ -260,7 +216,7 @@ class BaseAnnotatedMiddlewareTest {
 
         resultBefore = null
         resultAfter = null
-        signal = CountDownLatch(2)
+        signal = Signal(2)
 
         redukt.dispatch(Action("action_b", "new state"), false)
 
@@ -276,7 +232,7 @@ class BaseAnnotatedMiddlewareTest {
     fun whenUseBeforeAfterActionsWithTwoDifferentActions() {
         var resultBefore: Pair<String, String>? = null
         var resultAfter: Pair<String, String>? = null
-        var signal = CountDownLatch(2)
+        var signal = Signal(2)
 
         val middleware = ValidMiddlewareActions ({ state, actionName ->
             resultBefore = Pair(state, actionName)
@@ -297,7 +253,7 @@ class BaseAnnotatedMiddlewareTest {
         assertEquals("initial", resultAfter?.first)
         assertEquals("valid", resultAfter?.second)
 
-        signal = CountDownLatch(2)
+        signal = Signal(2)
 
         redukt.dispatch(Action("otherAction", "new state"), false)
 
@@ -313,7 +269,7 @@ class BaseAnnotatedMiddlewareTest {
     fun whenUseBeforeAfterActionsAndChangeContent() {
         var resultBefore: Pair<String, String>? = null
         var resultAfter: Pair<String, String>? = null
-        val signal = CountDownLatch(2)
+        val signal = Signal(2)
 
         val reducer = object: Reducer<String> {
             override fun reduce(state: String, action: Action<*>) = action.payload.toString()
@@ -344,7 +300,7 @@ class BaseAnnotatedMiddlewareTest {
     fun whenUseBeforeAfterActionsAndChangeContentWithTwoFilters() {
         var resultBefore: Pair<String, String>? = null
         var resultAfter: Pair<String, String>? = null
-        var signal = CountDownLatch(2)
+        var signal = Signal(2)
 
         val reducer = object: Reducer<String> {
             override fun reduce(state: String, action: Action<*>) = action.payload.toString()
@@ -372,7 +328,7 @@ class BaseAnnotatedMiddlewareTest {
 
         resultBefore = null
         resultAfter = null
-        signal = CountDownLatch(2)
+        signal = Signal(2)
 
         redukt.dispatch(Action("action_b", "new state second"), false)
 
@@ -385,32 +341,12 @@ class BaseAnnotatedMiddlewareTest {
     }
 
     @Test
-    fun invalidAfterActionsMethodsException() {
-        try {
-            redukt.middlewares["invalidAfterActionsMethods"] = InvalidAfterActionsMethods()
-            fail("Expected an exception")
-        } catch (ex: Exception) {
-            assertTrue(ex is InvalidParameterException)
-        }
-    }
-
-    @Test
-    fun invalidBeforeActionsMethodsException() {
-        try {
-            redukt.middlewares["invalidBeforeActionsMethods"] = InvalidBeforeActionsMethods()
-            fail("Expected an exception")
-        } catch (ex: Exception) {
-            assertTrue(ex is InvalidParameterException)
-        }
-    }
-
-    @Test
     fun whenInterceptAllAnnotationsInOneClass() {
         var resultBefore: Pair<String, String>? = null
         var resultAfter: Pair<String, String>? = null
         var resultBefores: Pair<String, String>? = null
         var resultAfters: Pair<String, String>? = null
-        val signal = CountDownLatch(2)
+        val signal = Signal(2)
 
         val changerReducer = object: Reducer<String> {
             override fun reduce(state: String, action: Action<*>) = action.payload.toString()
@@ -464,26 +400,6 @@ class BaseAnnotatedMiddlewareTest {
 
     }
 
-    inner class InvalidBeforeAction : BaseAnnotatedMiddleware<String>() {
-        @BeforeAction("")
-        fun beforeAction(state: String, action: Action<*>) { }
-    }
-
-    inner class InvalidBeforeActionMethods : BaseAnnotatedMiddleware<String>() {
-        @BeforeAction("Invalid")
-        fun beforeAction() { }
-    }
-
-    inner class InvalidAfterAction : BaseAnnotatedMiddleware<String>() {
-        @AfterAction("")
-        fun afterAction(state: String, action: Action<*>) { }
-    }
-
-    inner class InvalidAfterActionMethods : BaseAnnotatedMiddleware<String>() {
-        @AfterAction("Invalid")
-        fun afterAction() { }
-    }
-
     inner class ValidMiddlewareActions(val beforeCallback: ((String, String) -> Unit)? = null,
                                        val afterCallback: ((String, String) -> Unit)? = null) :
             BaseAnnotatedMiddleware<String>() {
@@ -514,16 +430,6 @@ class BaseAnnotatedMiddlewareTest {
             afterCallback?.invoke(state, action.name)
         }
 
-    }
-
-    inner class InvalidBeforeActionsMethods : BaseAnnotatedMiddleware<String>() {
-        @BeforeActions
-        fun beforeAction() { }
-    }
-
-    inner class InvalidAfterActionsMethods : BaseAnnotatedMiddleware<String>() {
-        @AfterActions
-        fun afterAction() { }
     }
 
     inner class Middleware(val before: ((String, String) -> Unit)? = null,

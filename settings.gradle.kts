@@ -17,4 +17,5 @@ dependencyResolutionManagement {
 rootProject.name = "redukt"
 
 include(":core")
+include(":ksp")
 include(":ui")

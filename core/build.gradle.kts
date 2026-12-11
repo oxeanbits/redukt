@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -49,6 +50,12 @@ kotlin {
             implementation(libs.kotlin.test)
         }
     }
+}
+
+dependencies {
+    add("kspJvmTest", project(":ksp"))
+    add("kspIosArm64Test", project(":ksp"))
+    add("kspIosSimulatorArm64Test", project(":ksp"))
 }
 
 tasks.withType<Test>().configureEach {
