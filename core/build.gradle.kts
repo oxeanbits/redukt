@@ -3,12 +3,15 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 
 plugins {
+    `maven-publish`
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.ksp)
 }
 
 kotlin {
+    withSourcesJar(publish = false)
+
     android {
         namespace = "com.github.oxeanbits.redukt"
         compileSdk = 36
@@ -58,8 +61,8 @@ dependencies {
     add("kspIosSimulatorArm64Test", project(":ksp"))
 }
 
-tasks.withType<Test>().configureEach {
+tasks.withType<AbstractTestTask>().configureEach {
     testLogging {
-        events("standardOut", "started", "passed", "skipped", "failed")
+        events("passed", "skipped", "failed")
     }
 }

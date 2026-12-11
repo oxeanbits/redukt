@@ -10,3 +10,10 @@ allprojects {
     group = "com.github.oxeanbits.redukt"
     version = "0.1.4"
 }
+
+val jitpack = System.getenv("JITPACK") == "true"
+
+allprojects {
+    group = if (jitpack) "${System.getenv("GROUP")}.${System.getenv("ARTIFACT")}" else "com.github.oxeanbits.redukt"
+    version = if (jitpack) System.getenv("VERSION") else "0.2.0"
+}

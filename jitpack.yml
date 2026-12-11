@@ -1,0 +1,5 @@
+jdk:
+  - openjdk21
+install:
+  - ./gradlew publishToMavenLocal --stacktrace
+  - find "$HOME/.m2/repository" -name "*-metadata.jar" -exec sh -c 'cp "$1" "${1%-metadata.jar}.jar"' _ {} \;
