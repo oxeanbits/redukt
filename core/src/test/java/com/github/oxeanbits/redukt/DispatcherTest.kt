@@ -5,7 +5,9 @@ import com.github.oxeanbits.redukt.reducers.Reducer
 import com.github.oxeanbits.redukt.states.StateListener
 import junit.framework.Assert.assertEquals
 import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class DispatcherTest {
     @Test
@@ -62,5 +64,58 @@ class DispatcherTest {
         signal.await()
         assertEquals("new state", redukt.state)
         redukt.stop()
+    }
+    @Test
+    fun processesAsyncActionsInDispatchOrder() {
+        val processed = CopyOnWriteArrayList<Int>()
+        val signal = CountDownLatch(100)
+        val dispatcher = Dispatcher {
+            processed.add(it.payload as Int)
+            signal.countDown()
+        }
+        dispatcher.start()
+
+        for (pos in 0 until 100) dispatcher.dispatch(Action("action", pos))
+
+        signal.await(5, TimeUnit.SECONDS)
+        assertEquals((0 until 100).toList(), processed.toList())
+        dispatcher.stop()
+    }
+
+    @Test
+    fun stopsProcessingAfterStop() {
+        val processed = CopyOnWriteArrayList<String>()
+        val first = CountDownLatch(1)
+        val dispatcher = Dispatcher {
+            processed.add(it.name)
+            first.countDown()
+        }
+        dispatcher.start()
+        dispatcher.dispatch(Action<Any>("first"))
+        first.await(5, TimeUnit.SECONDS)
+
+        dispatcher.stop()
+        dispatcher.dispatch(Action<Any>("second"))
+        Thread.sleep(200)
+
+        assertEquals(listOf("first"), processed.toList())
+    }
+
+    @Test
+    fun startTwiceKeepsASingleEventLoop() {
+        val processed = CopyOnWriteArrayList<Int>()
+        val signal = CountDownLatch(50)
+        val dispatcher = Dispatcher {
+            processed.add(it.payload as Int)
+            signal.countDown()
+        }
+        dispatcher.start()
+        dispatcher.start()
+
+        for (pos in 0 until 50) dispatcher.dispatch(Action("action", pos))
+
+        signal.await(5, TimeUnit.SECONDS)
+        assertEquals((0 until 50).toList(), processed.toList())
+        dispatcher.stop()
     }
 }

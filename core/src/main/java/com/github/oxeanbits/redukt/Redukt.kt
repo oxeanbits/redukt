@@ -5,16 +5,18 @@ import com.github.oxeanbits.redukt.middlewares.DebugMiddleware
 import com.github.oxeanbits.redukt.middlewares.Middleware
 import com.github.oxeanbits.redukt.reducers.Reducer
 import com.github.oxeanbits.redukt.states.StateListener
+import com.github.oxeanbits.redukt.utils.ConcurrentCollection
 import com.github.oxeanbits.redukt.utils.createLinkedMap
-import java.util.concurrent.ConcurrentLinkedQueue
-import kotlin.system.measureTimeMillis
+import kotlin.concurrent.Volatile
+import kotlin.time.measureTime
 
 class Redukt<T>(state: T, val debug: Boolean = false) {
+    @Volatile
     var state = state
         private set
     val reducers = createLinkedMap<Reducer<T>>()
     val middlewares = createLinkedMap<Middleware<T>>()
-    val listeners = ConcurrentLinkedQueue<StateListener<T>>()
+    val listeners = ConcurrentCollection<StateListener<T>>()
     private val dispatcher = Dispatcher { reduce(it) }
 
     init {
@@ -36,16 +38,16 @@ class Redukt<T>(state: T, val debug: Boolean = false) {
     }
 
     private fun reduce(action: Action<*>) {
-        val elapsed = measureTimeMillis {
+        val elapsed = measureTime {
             val oldState = state
             var tempState = state
-            middlewares.ascendingMap().values.parallelFor { it.before(tempState, action) }
-            reducers.ascendingMap().values.forEach { tempState = it.reduce(tempState, action) }
+            middlewares.values.toList().parallelFor { it.before(tempState, action) }
+            reducers.values.toList().forEach { tempState = it.reduce(tempState, action) }
             state = tempState
-            listeners.parallelFor { notifyListeners(it, oldState) }
-            middlewares.ascendingMap().values.parallelFor { it.after(tempState, action) }
+            listeners.toList().parallelFor { notifyListeners(it, oldState) }
+            middlewares.values.toList().parallelFor { it.after(tempState, action) }
         }
-        log("<Redukt> has spent [$elapsed ms] with [${action.name}]")
+        log("<Redukt> has spent [${elapsed.inWholeMilliseconds} ms] with [${action.name}]")
     }
 
     private fun log(message: String) {

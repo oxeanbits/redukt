@@ -17,7 +17,7 @@ android {
 }
 
 dependencies {
-    implementation(libs.concurrentlinkedhashmap)
+    implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit)
 }

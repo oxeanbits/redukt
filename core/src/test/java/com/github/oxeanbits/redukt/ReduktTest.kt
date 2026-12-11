@@ -73,4 +73,33 @@ class ReduktTest {
         assertEquals("new state 100", redukt.state)
         redukt.stop()
     }
+    @Test
+    fun reducersRunInRegistrationOrder() {
+        val redukt = Redukt("")
+        redukt.reducers["a"] = appender("a")
+        redukt.reducers["b"] = appender("b")
+        redukt.reducers["c"] = appender("c")
+
+        redukt.dispatch(Action<Any>("action"), false)
+
+        assertEquals("abc", redukt.state)
+        redukt.stop()
+    }
+
+    @Test
+    fun registeringAnExistingKeyAgainMovesTheReducerToTheEnd() {
+        val redukt = Redukt("")
+        redukt.reducers["a"] = appender("a")
+        redukt.reducers["b"] = appender("b")
+        redukt.reducers["a"] = appender("A")
+
+        redukt.dispatch(Action<Any>("action"), false)
+
+        assertEquals("bA", redukt.state)
+        redukt.stop()
+    }
+
+    private fun appender(suffix: String) = object : Reducer<String> {
+        override fun reduce(state: String, action: Action<*>) = state + suffix
+    }
 }
