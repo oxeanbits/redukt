@@ -49,3 +49,5 @@ gen-external-apklibs
 
 # Secrets
 secrets.yml
+# Kotlin
+.kotlin/

@@ -32,13 +32,13 @@ abstract class BaseAnnotatedMiddleware<T> : Middleware<T> {
         verifyNumberOfArguments(method)
 
         if (method.isAnnotationPresent(beforeAction))
-            addAction(method.getAnnotation(beforeAction).action, method, befores)
+            addAction(method.getAnnotation(beforeAction)!!.action, method, befores)
         if (method.isAnnotationPresent(afterAction))
-            addAction(method.getAnnotation(afterAction).action, method, afters)
+            addAction(method.getAnnotation(afterAction)!!.action, method, afters)
         if (method.isAnnotationPresent(beforeActions))
-            filtering(method.getAnnotation(beforeActions).filter, method, interceptBefores, befores)
+            filtering(method.getAnnotation(beforeActions)!!.filter, method, interceptBefores, befores)
         if (method.isAnnotationPresent(afterActions))
-            filtering(method.getAnnotation(afterActions).filter, method, interceptAfters, afters)
+            filtering(method.getAnnotation(afterActions)!!.filter, method, interceptAfters, afters)
     }
 
     private fun addAction(action: String, method: Method,

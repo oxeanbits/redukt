@@ -48,7 +48,7 @@ class ReduktTest {
             override fun reduce(state: String, action: Action<*>) = action.payload.toString()
         }
         val upperCaseReducer = object: Reducer<String> {
-            override fun reduce(state: String, action: Action<*>) = state.toUpperCase()
+            override fun reduce(state: String, action: Action<*>) = state.uppercase()
         }
         redukt.reducers["changerReducer"] = changerReducer
         redukt.reducers["upperCaseReducer"] = upperCaseReducer

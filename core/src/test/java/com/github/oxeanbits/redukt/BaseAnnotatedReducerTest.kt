@@ -128,7 +128,7 @@ class BaseAnnotatedReducerTest {
     inner class UpperCaseReducer : BaseAnnotatedReducer<String>() {
         @Reduce("valid")
         fun testBaseReducer(state: String, payload: String): String {
-            return payload.toUpperCase()
+            return payload.uppercase()
         }
     }
 
