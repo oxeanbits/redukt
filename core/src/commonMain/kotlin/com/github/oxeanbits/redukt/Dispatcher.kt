@@ -2,22 +2,19 @@ package com.github.oxeanbits.redukt
 
 import com.github.oxeanbits.redukt.actions.Action
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.newSingleThreadContext
 
-@OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
 class Dispatcher(val processNewAction: (Action<*>) -> Unit) {
     companion object {
         val MAX_ACTIONS = 1000
     }
 
     private val actionQueue = Channel<Action<*>>(MAX_ACTIONS)
-    private val eventLoopDispatcher = newSingleThreadContext("redukt-dispatcher")
-    private val scope = CoroutineScope(eventLoopDispatcher)
+    private val scope = CoroutineScope(Dispatchers.IO.limitedParallelism(1, "redukt-dispatcher"))
     private var eventLoop: Job? = null
 
     fun dispatch(action: Action<*>) {
@@ -34,6 +31,5 @@ class Dispatcher(val processNewAction: (Action<*>) -> Unit) {
 
     fun stop() {
         eventLoop?.cancel()
-        eventLoopDispatcher.close()
     }
 }
